@@ -1,11 +1,10 @@
 import React from "react";
 import { View, SectionList, StyleSheet } from "react-native";
-import { useHeaderHeight } from "expo-router/react-navigation";
-import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Feather } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { useScrollInsets } from "@/hooks/useScrollInsets";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { FEKeyItemLocation } from "@/types";
 import { getFEKeyItemLocations } from "@/lib/data";
@@ -24,8 +23,7 @@ const getTypeInfo = (type: string) => {
 };
 
 export default function FEKeyItemLocationsScreen() {
-  const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
+  const scrollInsets = useScrollInsets();
   const { theme } = useTheme();
 
   const locations = getFEKeyItemLocations();
@@ -113,15 +111,15 @@ export default function FEKeyItemLocationsScreen() {
 
   return (
     <SectionList
+      contentInsetAdjustmentBehavior="automatic"
       style={[styles.list, { backgroundColor: theme.backgroundRoot }]}
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.xl,
-          paddingBottom: tabBarHeight + Spacing.xl,
+          paddingTop: scrollInsets.paddingTop,
+          paddingBottom: scrollInsets.paddingBottom,
         },
       ]}
-      scrollIndicatorInsets={{ bottom: tabBarHeight }}
       sections={sections}
       keyExtractor={(item) => item.id}
       renderItem={renderItem}

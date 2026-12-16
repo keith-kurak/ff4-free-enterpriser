@@ -14,6 +14,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
+import { Button } from "@/components/Button";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import {
   RuleSectionsView,
@@ -31,6 +32,11 @@ import {
   readManualFlags,
 } from "@/lib/fe/input";
 import { rulesForRun } from "@/lib/fe/rules";
+import {
+  canScanFlags,
+  PhotoSource,
+  scanFlagsFromPhoto,
+} from "@/lib/fe/scan-photo";
 import { TouchableOpacity } from "react-native-gesture-handler";
 
 const METHODS: { key: FlagInputMethod; label: string }[] = [
@@ -59,6 +65,8 @@ export default function NewRunScreen() {
   const [flagText, setFlagText] = useState("");
   const [codeText, setCodeText] = useState("");
   const [manualFlags, setManualFlags] = useState<string[]>([]);
+
+  const [scanning, setScanning] = useState(false);
 
   const [shouldLeaveScreen, setShouldLeaveScreen] = useState(false);
 
@@ -149,6 +157,50 @@ export default function NewRunScreen() {
     setMethod(next);
   };
 
+  const scanFromPhoto = async (source: PhotoSource) => {
+    setScanning(true);
+    try {
+      const scan = await scanFlagsFromPhoto(source);
+      if (scan.status === "denied") {
+        Alert.alert(
+          "Camera access needed",
+          "Allow camera access in Settings to scan the flags.",
+        );
+      } else if (scan.status === "notFound") {
+        Alert.alert(
+          "No flags found",
+          "Fill the photo with the flags on the game screen and try again.",
+        );
+      } else if (scan.status === "found") {
+        const { match } = scan;
+        if (match.method === "code") setCodeText(match.text);
+        else setFlagText(match.text);
+        setMethod(match.method);
+        Haptics.notificationAsync(
+          match.result.ok
+            ? Haptics.NotificationFeedbackType.Success
+            : Haptics.NotificationFeedbackType.Warning,
+        );
+      }
+    } catch (err) {
+      Alert.alert("Cannot read the photo", String(err));
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleScan = () => {
+    Alert.alert(
+      "Scan flags",
+      "Take a photo of the flags on the game screen, or choose a screenshot.",
+      [
+        { text: "Take Photo", onPress: () => scanFromPhoto("camera") },
+        { text: "Choose Photo", onPress: () => scanFromPhoto("library") },
+        { text: "Cancel", style: "cancel" },
+      ],
+    );
+  };
+
   const toggleManualFlag = (flag: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setManualFlags((prev) =>
@@ -225,6 +277,12 @@ export default function NewRunScreen() {
             );
           })}
         </View>
+
+        {method !== "manual" && canScanFlags ? (
+          <Button variant="outline" onPress={handleScan} disabled={scanning}>
+            {scanning ? "Reading flags…" : "Scan from Game Screen"}
+          </Button>
+        ) : null}
 
         {method === "flagset" ? (
           <>

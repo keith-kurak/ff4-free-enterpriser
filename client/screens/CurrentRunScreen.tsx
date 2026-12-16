@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
@@ -21,6 +20,7 @@ import {
   TrackingSummaryView,
 } from "@/components/RunRulesView";
 import { useTheme } from "@/hooks/useTheme";
+import { useScrollInsets } from "@/hooks/useScrollInsets";
 import { Spacing } from "@/constants/theme";
 import { Run } from "@/types";
 import { getCurrentRun, clearCurrentRun } from "@/lib/runs";
@@ -35,7 +35,7 @@ const METHOD_LABELS: Record<Run["inputMethod"], string> = {
 export default function CurrentRunScreen() {
   const router = useRouter();
   const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
+  const scrollInsets = useScrollInsets();
   const { theme } = useTheme();
 
   const [run, setRun] = useState<Run | null>(null);
@@ -124,12 +124,13 @@ export default function CurrentRunScreen() {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={[styles.scrollView, { backgroundColor: theme.backgroundRoot }]}
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.xl,
-          paddingBottom: tabBarHeight + Spacing.xl,
+          paddingTop: scrollInsets.paddingTop,
+          paddingBottom: scrollInsets.paddingBottom,
         },
       ]}
       refreshControl={

@@ -1,18 +1,16 @@
 import React from "react";
 import { View, FlatList, StyleSheet } from "react-native";
-import { useHeaderHeight } from "expo-router/react-navigation";
-import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Feather } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { useScrollInsets } from "@/hooks/useScrollInsets";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { FEKeyItem } from "@/types";
 import { getFEKeyItems } from "@/lib/data";
 
 export default function FEKeyItemsScreen() {
-  const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
+  const scrollInsets = useScrollInsets();
   const { theme } = useTheme();
 
   const keyItems = getFEKeyItems();
@@ -35,15 +33,15 @@ export default function FEKeyItemsScreen() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       style={[styles.list, { backgroundColor: theme.backgroundRoot }]}
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.xl,
-          paddingBottom: tabBarHeight + Spacing.xl,
+          paddingTop: scrollInsets.paddingTop,
+          paddingBottom: scrollInsets.paddingBottom,
         },
       ]}
-      scrollIndicatorInsets={{ bottom: tabBarHeight }}
       data={keyItems}
       keyExtractor={(item) => item.id}
       renderItem={renderItem}
