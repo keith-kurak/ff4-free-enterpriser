@@ -1,12 +1,11 @@
 import React from "react";
 import { View, FlatList, StyleSheet } from "react-native";
-import { useHeaderHeight } from "expo-router/react-navigation";
-import { useBottomTabBarHeight } from "expo-router/js-tabs";
 import { Feather } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { useTheme } from "@/hooks/useTheme";
+import { useScrollInsets } from "@/hooks/useScrollInsets";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { VanillaStoryEvent } from "@/types";
 import { getVanillaStory } from "@/lib/data";
@@ -38,8 +37,7 @@ const getEventColor = (type: string, theme: any) => {
 };
 
 export default function VanillaStoryScreen() {
-  const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
+  const scrollInsets = useScrollInsets();
   const { theme } = useTheme();
 
   const events = getVanillaStory();
@@ -92,15 +90,15 @@ export default function VanillaStoryScreen() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       style={[styles.list, { backgroundColor: theme.backgroundRoot }]}
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.xl,
-          paddingBottom: tabBarHeight + Spacing.xl,
+          paddingTop: scrollInsets.paddingTop,
+          paddingBottom: scrollInsets.paddingBottom,
         },
       ]}
-      scrollIndicatorInsets={{ bottom: tabBarHeight }}
       data={events}
       keyExtractor={(item) => item.seq.toString()}
       renderItem={renderItem}

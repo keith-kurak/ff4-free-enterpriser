@@ -42,7 +42,17 @@
       ],
       "expo-font",
       "expo-status-bar",
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Free Enterpriser reads the flags from a screenshot of the game screen.",
+          "cameraPermission": "Free Enterpriser reads the flags from a photo of the game screen.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-image",
+      "expo-web-browser"
     ],
     "experiments": {
       "reactCompiler": true

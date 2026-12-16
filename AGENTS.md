@@ -7,3 +7,21 @@ CLI: `npm i -g runpane` (or `npx --yes runpane@latest`), then `runpane doctor --
 
 MCP: packaged Pane registers a stdio server named `pane` with Claude Code and Codex. Check the connection with `claude mcp list` or `codex mcp list`. If tools are missing, add it in the agent's MCP settings: Claude Code `claude mcp add --scope user pane -- npx --yes runpane@latest mcp`; Codex (`~/.codex/config.toml`) table `[mcp_servers.pane]` with `command = "npx"` and `args = ["--yes", "runpane@latest", "mcp"]`; any other stdio client uses the same command and args.
 <!-- pane-agent-context:end -->
+
+## App variants
+
+`APP_VARIANT` selects the variant: unset = development (`FE-DEV`), `preview`, `production`.
+EAS gets it from the EAS environment of the build profile. Do not add it to `eas.json`.
+Runtime version policy: `appVersion`.
+Production keeps the store bundle ID `com.fetracker.app`. Variants add `.dev` and `.preview`.
+
+## Cloud simulator skills
+
+- `eas-sim-dev`: run and drive the app on an iOS cloud simulator with Metro.
+- `eas-sim-verify-pr-ios` / `eas-sim-verify-pr-android`: validate a PR and comment the result.
+- `eas-sim-preview-link`: post an iOS web preview link on a PR.
+
+## README
+
+Keep `README.md` in this order: description, start the dev server, Features (short bullets), TODO (next major goals).
+When a change adds a feature or completes a goal, update Features and TODO in the same change.
